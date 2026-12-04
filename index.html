@@ -60,7 +60,6 @@
   .final { border: 4px dashed var(--hot); background: #fff; padding: 16px 12px; }
   .final small { font: 10px "Press Start 2P", monospace; color: var(--hot); }
   .q { font-size: 34px; line-height: 1; margin: 10px 0; }
-  .hint { font-size: 22px; line-height: 1.1; margin: 0; }
   .cursor::after { content: "█"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
   @keyframes blink { 50% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .float, .cursor::after, .lock.shake { animation: none; } .float { display: none; } }
@@ -204,9 +203,7 @@
         <p class="decoded">🎧 <em>airpods</em> ✓<br>🐸 <em>frog</em> ✓<br>🌹 <em>rose</em> ✓</p>
         <div class="final">
           <small>FINAL QUESTION</small>
-          <p class="q">How many days are you older than me? 😇</p>
-          <p class="hint">Your answer is the code. Go upstairs and put it on the suitcase, from top to bottom.</p>
-        </div>`;
+          <p class="q">How many days are you older than me? 😇</p>        </div>`;
     }, 700);
   }
 
