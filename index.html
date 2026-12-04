@@ -75,7 +75,7 @@
 {
   // ===== EDIT THIS =====
   // The 3 secret words. Each entry lists the spellings that count as right.
-  const WORDS = [["key", "keys"], ["heart", "hearts"], ["promise", "promises"]];
+  const WORDS = [["airpods", "airpod"], ["frog", "frogs"], ["rose", "roses"]];
   // =====================
 
   const WRONG = [
@@ -134,7 +134,9 @@
   }
 
   const app = document.getElementById("app");
-  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").match(/[a-z]+/g) || [];
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/\bair\s+pods?\b/g, "airpods").match(/[a-z]+/g)?.filter(w => !FILLER.includes(w)) || [];
+  const FILLER = ["and", "the", "a", "an", "my", "plus", "then"];
   const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let lastWrong = -1, typing = 0;
@@ -199,7 +201,7 @@
     setTimeout(() => {
       app.innerHTML = `${lockSvg(true)}
         <p class="granted">ACCESS GRANTED ♥</p>
-        <p class="decoded">Decoded message:<br>"You hold the <em>key</em> to my <em>heart</em>, and that's a <em>promise</em>."</p>
+        <p class="decoded">🎧 <em>airpods</em> ✓<br>🐸 <em>frog</em> ✓<br>🌹 <em>rose</em> ✓</p>
         <div class="final">
           <small>FINAL QUESTION</small>
           <p class="q">How many days are you older than me? 😇</p>
