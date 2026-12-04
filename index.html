@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>decoder.exe ♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root { --pink: #ffd6e4; --hot: #ff6f9c; --plum: #4a2040; --cream: #fff8ef; --mint: #8fe3c0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "VT323", ui-monospace, monospace; color: var(--plum); min-height: 100vh;
+    display: grid; place-items: center; padding: 20px; overflow-x: hidden;
+    background-color: var(--pink);
+    background-image: linear-gradient(45deg, #ffc9dc 25%, transparent 25%, transparent 75%, #ffc9dc 75%),
+                      linear-gradient(45deg, #ffc9dc 25%, transparent 25%, transparent 75%, #ffc9dc 75%);
+    background-size: 32px 32px; background-position: 0 0, 16px 16px;
+  }
+  .float { position: fixed; z-index: 0; bottom: -40px; width: 28px; image-rendering: pixelated; opacity: .75; animation: rise linear infinite; pointer-events: none; }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(8deg); } }
+
+  .win { position: relative; z-index: 1; width: 100%; max-width: 380px; background: var(--cream); border: 4px solid var(--plum); box-shadow: 8px 8px 0 var(--plum); }
+  .bar { display: flex; align-items: center; justify-content: space-between; background: var(--hot); border-bottom: 4px solid var(--plum);
+         padding: 8px 10px; font: 10px "Press Start 2P", monospace; color: #fff; text-shadow: 2px 2px 0 var(--plum); }
+  .dots { display: flex; gap: 6px; } .dots i { width: 12px; height: 12px; border: 3px solid var(--plum); background: var(--cream); display: block; }
+  .body { padding: 26px 22px 24px; text-align: center; }
+
+  .lock { width: 96px; image-rendering: pixelated; margin: 0 auto 14px; display: block; }
+  .lock.shake { animation: shake .4s steps(4); }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  h1 { font: 15px/1.7 "Press Start 2P", monospace; margin: 0 0 22px; color: var(--hot); text-shadow: 2px 2px 0 var(--plum); }
+  input {
+    width: 100%; font: 26px "VT323", monospace; text-align: center; padding: 10px; color: var(--plum);
+    background: #fff; border: 4px solid var(--plum); border-radius: 0; outline: none; box-shadow: inset 4px 4px 0 #f3d9e3;
+  }
+  input::placeholder { color: #c79bb0; }
+  input:focus { background: #fffdf5; }
+  button {
+    width: 100%; margin-top: 14px; padding: 14px; font: 13px "Press Start 2P", monospace; color: #fff; cursor: pointer;
+    background: var(--hot); border: 4px solid var(--plum); box-shadow: 0 6px 0 var(--plum); text-shadow: 2px 2px 0 var(--plum);
+    transform: translateY(0); transition: transform .05s, box-shadow .05s;
+  }
+  button:active { transform: translateY(6px); box-shadow: 0 0 0 var(--plum); }
+  button:focus-visible { outline: 3px dashed var(--plum); outline-offset: 4px; }
+  button:disabled { filter: saturate(.6); }
+
+  .msg { min-height: 84px; margin-top: 18px; font-size: 24px; line-height: 1.1; display: grid; place-items: center; }
+  .loading { width: 100%; }
+  .loading small { font: 10px "Press Start 2P", monospace; display: block; margin-bottom: 8px; }
+  .meter { height: 22px; border: 4px solid var(--plum); background: #fff; padding: 2px; display: flex; gap: 2px; }
+  .meter b { flex: 1; background: var(--hot); visibility: hidden; }
+
+  .granted { font: 14px/1.6 "Press Start 2P", monospace; color: #2e9e72; text-shadow: 2px 2px 0 var(--plum); margin: 0 0 14px; }
+  .decoded { font-size: 26px; line-height: 1.1; margin: 0 0 18px; }
+  .decoded em { font-style: normal; color: var(--hot); }
+  .final { border: 4px dashed var(--hot); background: #fff; padding: 16px 12px; }
+  .final small { font: 10px "Press Start 2P", monospace; color: var(--hot); }
+  .q { font-size: 34px; line-height: 1; margin: 10px 0; }
+  .hint { font-size: 22px; line-height: 1.1; margin: 0; }
+  .cursor::after { content: "█"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .float, .cursor::after, .lock.shake { animation: none; } .float { display: none; } }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar"><span>♥ decoder.exe</span><span class="dots"><i></i><i></i></span></div>
+  <div class="body" id="app"></div>
+</div>
+<script>
+{
+  // ===== EDIT THIS =====
+  // The 3 secret words. Each entry lists the spellings that count as right.
+  const WORDS = [["key", "keys"], ["heart", "hearts"], ["promise", "promises"]];
+  // =====================
+
+  const WRONG = [
+    "Decoding... result: you are adorable. Also: wrong. Try again!",
+    "The decoder blushed and forgot what it was doing 🙈",
+    "Hmm, not the secret words... but you look cute typing them 💕",
+    "ACCESS DENIED. But access to my heart: always granted 💗",
+    "Beep boop. Those words make me happy, but they don't open anything.",
+    "Close? Not close? The decoder isn't telling 🤐",
+    "ERROR 404: right words not found. Cuteness found: 100%",
+    "Nope! The riddles are hiding the answers. Read them again 🕵️‍♀️",
+    "The safe giggled. That's not it, my love.",
+    "Wrong words, right girl ♥ Try again!",
+    "Decoder says: so creative! Also says: incorrect 😇",
+    "Plot twist: that's not the code. Keep going!",
+    "Hmm... the decoder needs the 3 words from your riddles.",
+    "Not quite! Did you check the spelling, birthday girl?",
+    "Sorry, I only accept the secret words... and kisses 😘",
+    "Nice try, detective. The case continues...",
+    "That made the decoder smile, but not unlock 🙃",
+    "Incorrect! But you are still my favourite person in the world.",
+    "Ooh, so close... actually I don't know, I'm just a decoder 🤷‍♀️",
+    "The lock is still locked. Your charm almost worked though.",
+    "Hmm, no. Have a sip of water and look at your riddles again.",
+    "The decoder had to read that twice. Still no 😅",
+    "Wrong message! But the right person is reading it 💌",
+    "BEEP. Nope. BEEP. Try again. BEEP.",
+    "That's not it... but happy birthday anyway! 🎂",
+    "Decoder status: confused, but in love with you.",
+    "Almost! Or not. Mystery is part of the fun ✨",
+    "I believe in you! The decoder also believes in you. Try again!",
+  ];
+
+  // Pixel art: one character per pixel. o = outline, p = pink, w = shine.
+  const SHACKLE = ["...oooooo...", "..oo....oo..", "..o......o..", "..o......o..", "..o......o.."];
+  const OPEN = ["...oooooo...", "..oo....oo..", "..o......o..", "..o.........", "..o.........", "..o.........", "..o........."];
+  const BODY = ["oooooooooooo", "owpppppppppo", "oppppppppppo", "oppppooppppo", "opppoooopppo",
+                "oppppooppppo", "oppppooppppo", "oppppppppppo", "oooooooooooo"];
+  const HEART = [".oo.oo.", "owppppo", "opppppo", ".opppo.", "..opo..", "...o..."];
+  const COLORS = { o: "#4a2040", p: "#ff8fb1", w: "#fff" };
+  const px = (rows, dy = 0) => rows.map((r, y) => [...r].map((c, x) =>
+    COLORS[c] ? `<rect x="${x}" y="${y + dy}" width="1.02" height="1.02" fill="${COLORS[c]}"/>` : "").join("")).join("");
+  const lockSvg = open => `<svg class="lock" id="lock" viewBox="0 -2 12 16" shape-rendering="crispEdges">
+    ${open ? px(OPEN, -2) : px(SHACKLE)}${px(BODY, 5)}</svg>`;
+  const heartUrl = "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 6" shape-rendering="crispEdges">${px(HEART)}</svg>`);
+
+  for (let i = 0; i < 9; i++) {
+    const h = document.createElement("img");
+    h.src = heartUrl; h.className = "float"; h.alt = "";
+    h.style.left = `${(i * 11 + 4) % 96}%`;
+    h.style.width = `${18 + (i % 3) * 8}px`;
+    h.style.animationDuration = `${12 + (i % 4) * 3}s`;
+    h.style.animationDelay = `-${i * 2.3}s`;
+    document.body.appendChild(h);
+  }
+
+  const app = document.getElementById("app");
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").match(/[a-z]+/g) || [];
+  const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lastWrong = -1, typing = 0;
+
+  function isRight(words) {
+    if (words.length !== WORDS.length) return false;
+    const left = [...WORDS];
+    return words.every(w => {
+      const i = left.findIndex(options => options.includes(w));
+      if (i < 0) return false;
+      left.splice(i, 1);
+      return true;
+    });
+  }
+
+  function wrongMessage(words) {
+    let i = hash([...words].sort().join(" ")) % WRONG.length;
+    if (i === lastWrong) i = (i + 1) % WRONG.length;
+    lastWrong = i;
+    return WRONG[i];
+  }
+
+  function typeOut(el, text) {
+    const id = ++typing, chars = [...text];
+    el.textContent = ""; el.className = "cursor";
+    if (calm) { el.textContent = text; return; }
+    let n = 0;
+    const tick = () => { if (id !== typing) return; el.textContent = chars.slice(0, ++n).join(""); if (n < chars.length) setTimeout(tick, 28); };
+    tick();
+  }
+
+  function home() {
+    app.innerHTML = `${lockSvg(false)}
+      <h1>SUPER CUTE &amp; SAFE DECODER</h1>
+      <form id="form" autocomplete="off">
+        <input id="input" placeholder="type the 3 secret words ♥" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button id="btn">DECODE ♥</button>
+      </form>
+      <div class="msg"><span id="msg"></span></div>`;
+    const form = document.getElementById("form"), input = document.getElementById("input"),
+          btn = document.getElementById("btn"), msg = document.getElementById("msg"), lock = document.getElementById("lock");
+    form.onsubmit = e => {
+      e.preventDefault();
+      const words = norm(input.value);
+      if (!words.length) { typeOut(msg, "Type something first, silly :)"); return; }
+      btn.disabled = true; typing++;
+      msg.className = "loading";
+      msg.innerHTML = `<small>DECODING...</small><div class="meter">${"<b></b>".repeat(8)}</div>`;
+      const blocks = msg.querySelectorAll("b");
+      blocks.forEach((b, i) => setTimeout(() => { b.style.visibility = "visible"; }, i * 150));
+      setTimeout(() => {
+        btn.disabled = false;
+        if (isRight(words)) return unlocked(lock);
+        typeOut(msg, wrongMessage(words));
+        lock.classList.remove("shake"); void lock.getBoundingClientRect(); lock.classList.add("shake");
+      }, 8 * 150 + 250);
+    };
+  }
+
+  function unlocked(lock) {
+    lock.outerHTML = lockSvg(true);
+    setTimeout(() => {
+      app.innerHTML = `${lockSvg(true)}
+        <p class="granted">ACCESS GRANTED ♥</p>
+        <p class="decoded">Decoded message:<br>"You hold the <em>key</em> to my <em>heart</em>, and that's a <em>promise</em>."</p>
+        <div class="final">
+          <small>FINAL QUESTION</small>
+          <p class="q">How many days are you older than me? 😇</p>
+          <p class="hint">Your answer is the code. Go upstairs and put it on the suitcase, from top to bottom.</p>
+        </div>`;
+    }, 700);
+  }
+
+  home();
+}
+</script>
+</body>
+</html>
